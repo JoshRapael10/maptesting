@@ -1,0 +1,633 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sinagtala</title><style>
+@font-face{font-family:PJS;src:url(PlusJakartaSans-Medium.ttf);font-weight:500}@font-face{font-family:PJS;src:url(PlusJakartaSans-Bold.ttf);font-weight:700}
+:root{--ink:#3a1d08;--amb:#d99a2b;--cr:#fffdf7;--bg:#fff3d6;--red:#d62a1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:500 15px PJS,system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+#v{padding:12px 14px 40px}#v.an{animation:in .35s both}@keyframes in{from{opacity:0;transform:translateY(10px)}}
+h2{margin:.2em 0 .5em;font-size:1.3em}small{opacity:.7}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 10px}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1.5px solid var(--amb);background:var(--cr);color:var(--ink);border-radius:99px;padding:7px 15px;font:700 13px PJS;transition:.2s}
+.chip.on{background:linear-gradient(#e8a630,#c9820f);color:#fff;box-shadow:0 4px 10px #c9820f55}
+input,select,textarea{width:100%;padding:11px 14px;border:1.5px solid var(--amb);border-radius:14px;background:var(--cr);font:inherit;color:var(--ink);margin:4px 0}
+.btn{border:0;border-radius:99px;padding:10px 18px;font:700 14px PJS;color:#3d1c06;background:linear-gradient(#ffe86a,#f0a91c)}
+.btn.o{background:none;border:2px solid #7a3b0f;color:#7a3b0f}.btn.r{background:var(--red);color:#fff}
+.card{background:var(--cr);border-radius:20px;margin:0 0 16px;overflow:hidden;box-shadow:0 6px 18px #7a3b0f22}
+.card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:#e8c27a}
+.cb{padding:12px 14px}.cb b{display:block;font-size:1.15em}.row{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+.bd{background:#e5efdc;color:#2f5b22;border-radius:99px;padding:5px 12px;font-size:12px;font-weight:700}
+.lk{border:0;background:none;font:700 15px PJS;color:var(--ink);transition:transform .2s}.lk.on{color:var(--red)}.lk.pop{transform:scale(1.4)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .card{margin:0}
+.av{width:56px;height:56px;border-radius:50%;background:var(--amb);color:#fff;display:flex;align-items:center;justify-content:center;font:700 22px PJS;object-fit:cover;flex:none}
+.pr{display:flex;gap:12px;align-items:center;background:var(--cr);border-radius:18px;padding:12px;margin-bottom:10px}.pr>div:not(.av){flex:1;min-width:0}
+.ov{position:fixed;inset:0;background:#2a120699;z-index:20;display:flex;align-items:flex-end;animation:in .25s}.ov>div{background:var(--bg);width:100%;max-height:90vh;overflow:auto;border-radius:24px 24px 0 0;padding:16px}
+.ov img{width:100%;border-radius:14px}
+.msg{max-width:78%;padding:9px 13px;border-radius:16px;margin:5px 0;background:#fff;animation:in .25s}.msg.me{margin-left:auto;background:#ffe9a8}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#3a1d08;color:#ffe033;padding:10px 18px;border-radius:99px;z-index:30;opacity:0;transition:.3s;pointer-events:none}#toast.on{opacity:1}
+#dbg{position:sticky;top:0;z-index:15;display:flex;gap:4px;padding:4px;background:#000a}#dbg button{flex:1;font:700 11px PJS;padding:6px 0;border:0;border-radius:6px}
+/* drawing studio (Post > Draw) */
+#ds details,.dsc{background:var(--cr);border-radius:18px;padding:10px;margin:0 0 12px;box-shadow:0 6px 18px #7a3b0f22}#ds details{padding:2px 14px}
+#ds summary{font:700 15px PJS;padding:11px 0;cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center}#ds summary::-webkit-details-marker{display:none}
+#ds summary::after{content:'▾';transition:transform .2s}#ds details[open]>summary::after{transform:rotate(180deg)}#ds details[open]>summary{border-bottom:1px solid #f0d9a0;margin-bottom:10px}#ds details>:last-child{margin-bottom:12px}
+#stage{position:relative;width:100%;height:340px;overflow:hidden;border:2px solid var(--amb);border-radius:14px;touch-action:none;background:repeating-conic-gradient(#e6d8b6 0 25%,#fffaf0 0 50%) 0 0/18px 18px}
+#world{position:absolute;left:0;top:0;transform-origin:0 0;isolation:isolate}#world canvas{position:absolute;left:0;top:0;pointer-events:none}
+.dsr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 4px}.dsh{display:block;opacity:.65;font-size:12px;margin-top:6px}
+#ds select{width:auto;margin:0;padding:8px 12px;border-radius:99px;font:700 13px PJS}
+#pal{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}.dsw{aspect-ratio:1;border-radius:8px;border:2px solid #3a1d0833}.dsw.sel{outline:3px solid var(--ink);outline-offset:1px}.dsw.h{width:32px;height:32px;aspect-ratio:auto;flex:none}
+.rg{display:flex;align-items:center;gap:10px;margin:6px 0;font-size:13px}.rg span{width:96px;flex:none}.ck{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+#ds input[type=range]{flex:1;min-width:0;width:auto;height:28px;margin:0;padding:0;border:0;background:none;accent-color:#c9820f}
+#ds input[type=checkbox]{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:#c9820f}
+#ds input[type=color]{width:48px;height:40px;margin:0;padding:2px;border-radius:10px;flex:none}#ds input.hx{width:104px;margin:0;padding:8px 12px}
+@media(max-width:380px){#pal{grid-template-columns:repeat(6,1fr)}}
+/* delete my post */
+.card{position:relative}.dl{position:absolute;top:8px;right:8px;z-index:2;width:34px;height:34px;padding:0;border:0;border-radius:50%;background:#2a1206cc;color:#fff;display:flex;align-items:center;justify-content:center}.dl svg{width:17px;height:17px}
+
+:root{--allow:50px}
+.cr{display:flex;gap:12px;align-items:center;background:var(--cr);border-radius:18px;padding:12px;margin-bottom:8px}.cr .ci{flex:1;min-width:0}.cr .ci b,.cr .ci small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cr .dr{color:var(--red)}
+.aw{position:relative;flex:none}.dot{position:absolute;top:-2px;right:-2px;width:14px;height:14px;border-radius:50%;background:var(--red);border:2px solid var(--cr)}
+.em{text-align:center;padding:36px 20px;opacity:.75;font-size:44px}.em b,.em small{display:block;font-size:15px;margin-top:6px}.em small{font-size:13px}
+#th{position:fixed;left:0;right:0;bottom:0;z-index:12;background:var(--bg);display:flex;flex-direction:column;min-height:0;isolation:isolate;animation:in .25s both}
+.tb{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--cr);box-shadow:0 2px 8px #7a3b0f22}.tb button{border:0;background:none;font-size:30px;line-height:1;color:var(--ink);padding:0 8px}.tb .av{width:40px;height:40px;font-size:17px}
+#ml{flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 12px;position:relative;z-index:0}
+.mw{display:flex;flex-direction:column;align-items:flex-start;margin:3px 0}.mw.me{align-items:flex-end}
+.mw .msg{margin:0;animation:none;max-width:80%;word-break:break-word;border-radius:18px 18px 18px 4px}.mw.me .msg{background:#ffe9a8;border-radius:18px 18px 4px 18px}
+.msg img{display:block;max-width:100%;border-radius:12px;margin-bottom:4px}.ts{display:block;font-size:10px;opacity:.55;text-align:right;margin-top:2px}
+.pk{display:none;gap:2px;background:#fff;border-radius:99px;padding:3px 6px;margin:3px 0;box-shadow:0 3px 10px #7a3b0f33}.mw.op .pk{display:flex}.pk button{border:0;background:none;font-size:22px}
+.rc{display:inline-block;background:#fff;border:1.5px solid #f0d9a0;border-radius:99px;padding:1px 8px;margin:2px 3px 0 0;font-size:13px}.rc.m{border-color:var(--amb);background:#fff3c8}
+#cp{display:flex;gap:8px;align-items:center;position:relative;z-index:3;flex:0 0 auto;min-height:60px;padding:8px 12px calc(8px + var(--allow));background:var(--cr);pointer-events:auto}#cp input#mi{display:block;position:relative;z-index:4;min-width:0;flex:1;margin:0;pointer-events:auto;touch-action:manipulation;user-select:text;-webkit-user-select:text}#cp input[type=file]{display:none}.at{font-size:24px}.sd{border:0;border-radius:50%;width:44px;height:44px;flex:none;background:linear-gradient(#ffe86a,#f0a91c);font-size:18px;color:#3d1c06}
+:root{--allow:30px}
+.an .card,.an .pr,.an .cr{animation:in .45s both;animation-delay:calc(var(--i,0)*55ms)}
+.av{position:relative;overflow:hidden}.av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s}.av img.ld{opacity:1}.av.xl{width:96px;height:96px;font-size:38px;border:4px solid var(--cr)}
+.sk{background:linear-gradient(90deg,#f1e0b4 25%,#fbefcf 50%,#f1e0b4 75%)!important;background-size:200% 100%;animation:sh 1.2s infinite;color:transparent}@keyframes sh{to{background-position:-200% 0}}
+h3{margin:20px 2px 10px}
+.pf{background:var(--cr);border-radius:24px;overflow:hidden;text-align:center;padding-bottom:18px;box-shadow:0 6px 18px #7a3b0f22;margin-bottom:16px}
+.cv{height:96px;background:linear-gradient(135deg,#7a3b0f,#d99a2b 60%,#ffd45a)}.ph{display:flex;justify-content:center;margin-top:-48px}
+.pn{margin:10px 0 0}.pu{opacity:.65;font-size:13px}
+.tags{display:flex;gap:8px;justify-content:center;margin:10px 0}.tags span{background:#fff3d6;border:1.5px solid #f0d9a0;border-radius:99px;padding:4px 12px;font-size:12px;font-weight:700}
+.bio{margin:6px 22px 12px}.st{display:flex;justify-content:center;gap:40px;margin:12px 0 18px}.st b{display:block;font-size:20px}.st small{opacity:.65}
+.ra{padding:0 22px}.ra .btn{width:100%;padding:13px}
+.cam{position:absolute;right:0;bottom:0;background:var(--amb);color:#fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center}.cam svg{width:16px;height:16px}
+.lo{display:block;width:100%;min-height:50px;margin:28px 0 8px;border:2px solid #c9a28f;background:var(--cr);color:#9a3a24;border-radius:16px;font:700 15px PJS}
+.at{display:flex;color:var(--ink);padding:4px}.at svg{width:26px;height:26px}
+/* art map */
+.mapc{position:relative;isolation:isolate;border-radius:20px;overflow:hidden;border:2px solid var(--amb);box-shadow:0 6px 18px #7a3b0f22}
+#lmap{width:100%;height:calc(100vh - 200px);min-height:320px;background:#e8d9b0}
+.mloc{position:absolute;right:10px;bottom:28px;z-index:500;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:linear-gradient(#ffe86a,#f0a91c);color:#3d1c06;font-size:22px;box-shadow:0 4px 10px #7a3b0f55}
+.pin{width:46px;height:46px;border-radius:50%;border:3px solid var(--amb);background:#e8c27a center/cover no-repeat;box-shadow:0 4px 10px #3a1d0855;position:relative}
+.pin::after{content:'';position:absolute;left:50%;bottom:-9px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--amb);border-bottom:0}
+.you{position:relative;width:42px;height:42px;display:flex;align-items:center;justify-content:center;pointer-events:none;isolation:isolate}
+.youstar{position:relative;z-index:3;display:block;font-size:32px;line-height:1;color:#ffe36b;-webkit-text-stroke:1px #fff8d6;text-shadow:0 0 5px #fff2a6,0 0 12px #f5b52e,0 0 22px #9b55dc;filter:drop-shadow(0 3px 3px #4b267788);animation:starFloat 2.4s ease-in-out infinite}
+.you .wave{position:absolute;z-index:1;left:50%;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border:2px solid rgba(139,112,255,.88);border-radius:50%;box-shadow:0 0 8px rgba(139,112,255,.45),inset 0 0 5px rgba(139,112,255,.18);animation:starWave 2.4s ease-out infinite}
+.you .wave2{animation-delay:1.2s;border-color:rgba(113,210,222,.9);box-shadow:0 0 9px rgba(113,210,222,.5),inset 0 0 5px rgba(113,210,222,.2)}
+@keyframes starFloat{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-4px) rotate(4deg)}}
+@keyframes starWave{0%{transform:scale(.65);opacity:.95}80%,100%{transform:scale(3.1);opacity:0}}
+.authbox{max-width:520px;margin:0 auto;background:var(--cr);border-radius:22px;padding:20px;box-shadow:0 8px 28px #7a3b0f33}
+.authbox h2{margin:0 0 6px}.authbox p{line-height:1.5}.authbox .btn{width:100%;min-height:46px;margin-top:10px}
+.authbox .btn.o{background:transparent}.autherr{color:#a32318;font-size:13px;min-height:18px;margin:8px 2px}
+.authhint{font-size:12px;opacity:.7;margin-top:10px}
+</style></head><body>
+<div id="dbg"></div><div id="v"></div><div id="toast"></div>
+<script>
+const DEBUG=true; // set false before shipping: hides the debug bar
+const SB='https://cqonynbqlyoengzfysts.supabase.co',KEY='sb_publishable_deB_WV0sFuOHssFp4BHCvA_--hqNTvr',BK=SB+'/storage/v1/object/public/artworks/';
+const $=s=>document.querySelector(s),AI=window.AppInventor;
+const put=m=>{try{AI&&AI.setWebViewString(m)}catch(e){}},get=()=>{try{return AI?String(AI.getWebViewString()||''):''}catch(e){return''}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STY=['Expressionism & Fauvism','Realism/Hyperrealism','Representational Art','Abstract Art'];
+const S={u:null,g:false,ok:false,tab:'home',arts:[],liked:new Set(),f:'rec',st:'',sub:'',chat:null,cl:null,pm:{},co:null,ar:null,ld:0,q:'',tm:0};
+const SYS=['System: Welcome to Sinagtala','System: Tap + Post to share your art: upload a photo or draw one right here.','System: Heart real artworks from other artists to support them.','System: Search a username above to add someone and chat live.','System: Please keep every chat respectful and credit other artists.'];
+let T;const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(T);T=setTimeout(()=>t.classList.remove('on'),2200)};
+async function api(p,o={},retry=1){const h={apikey:KEY,Authorization:'Bearer '+(S.u&&S.u.access_token||KEY),...(o.h||{})};if(o.json)h['Content-Type']='application/json';
+ const r=await fetch(SB+p,{method:o.m||'GET',headers:h,body:o.json?JSON.stringify(o.json):o.body});
+ if(r.status==401&&S.u&&retry&&await refresh())return api(p,o,0);return r}
+async function refresh(){try{const r=await fetch(SB+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:S.u.refresh_token})});if(!r.ok)return false;const d=await r.json();S.u.access_token=d.access_token;S.u.refresh_token=d.refresh_token;put('session:'+JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token}));return true}catch(e){return false}}
+const J=async p=>{try{const r=await api(p);return r.ok?await r.json():[]}catch(e){return[]}};
+const need=()=>{if(S.u)return false;toast('Log in to use this');put('login');openLogin();return true};
+function boot(s){s=String(s).trim().replace(/^done:/,'');if(/guest/i.test(s)&&!/access_token/.test(s))S.g=true;else try{S.u=JSON.parse(s)}catch(e){return false}
+ if(S.u&&S.u.refresh_token){try{localStorage.setItem('sinagtala_session',JSON.stringify(S.u))}catch(e){}}
+ S.ok=true;put('ready');load();render();return true}
+
+async function authRpc(fn,body={},token){
+ const headers={apikey:KEY,'Content-Type':'application/json'};
+ if(token)headers.Authorization='Bearer '+token;
+ const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers,body:JSON.stringify(body)});
+ const raw=await r.text();let data=null;try{data=raw?JSON.parse(raw):null}catch(e){data=raw}
+ if(!r.ok){const msg=data&&(data.message||data.error||data.details);throw new Error(msg||('Account check failed ('+r.status+').'))}
+ return data;
+}
+function openLogin(){
+ S.sub=`<div class="ov" id="loginSheet" onclick="if(event.target===this)cmd('back')"><div><div class="authbox">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Welcome back</h2><button class="lk" aria-label="Close" onclick="cmd('back')">✕</button></div>
+  <p>Log in to your existing Sinagtala account.</p>
+  <form id="homeLoginForm" onsubmit="event.preventDefault();homeLogin()">
+   <label for="homeLoginId">Email or username</label><input id="homeLoginId" autocomplete="username" autocapitalize="none" placeholder="Enter your email or username" required>
+   <label for="homeLoginPw">Password</label><input id="homeLoginPw" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+   <div class="autherr" id="homeLoginErr" role="alert"></div>
+   <button class="btn" id="homeLoginBtn" type="submit">Log in</button>
+  </form>
+  <button class="btn o" type="button" onclick="homeForgot()">Forgot password?</button>
+  <p class="authhint">Use the email or username and password connected to your existing account. Never share your password with anyone.</p>
+ </div></div></div>`;
+ render();
+ setTimeout(()=>$('#homeLoginId')?.focus(),80);
+}
+async function homeLogin(){
+ const id=$('#homeLoginId')?.value.trim(),pw=$('#homeLoginPw')?.value,err=$('#homeLoginErr'),btn=$('#homeLoginBtn');
+ if(!id||!pw)return;
+ btn.disabled=true;btn.textContent='Signing in…';err.textContent='';
+ try{
+  let email=id;
+  if(!id.includes('@')){
+   const found=await authRpc('email_for_username',{uname:id.toLowerCase()});
+   email=Array.isArray(found)?(found[0]?.email||found[0]||''):(found?.email||found);
+   if(typeof email!=='string'||!email.includes('@'))throw new Error('No account was found with that username.');
+  }else{
+   const exists=await authRpc('is_email_taken',{check_email:id});
+   if(exists!==true && !(Array.isArray(exists)&&exists[0]===true))throw new Error('No account was found with that email.');
+  }
+  // Record failed attempts through the same database protection used by the sign-up page.
+  try{
+   const status=await authRpc('login_status',{em:email});
+   const locked=!!(status===true || status?.locked===true || status?.is_locked===true || status?.locked_until && new Date(status.locked_until)>new Date());
+   if(locked)throw new Error('Too many attempts. Please wait before trying again.');
+  }catch(e){if(/Too many attempts/.test(e.message))throw e;/* tolerate older setup responses */}
+  const r=await fetch(SB+'/auth/v1/token?grant_type=password',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email,password:pw})});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){
+   try{await authRpc('login_fail',{em:email})}catch(e){}
+   throw new Error(d.msg||d.message||'Incorrect email/username or password.');
+  }
+  const profileR=await fetch(SB+'/rest/v1/profiles?id=eq.'+encodeURIComponent(d.user.id)+'&select=*',{headers:{apikey:KEY,Authorization:'Bearer '+d.access_token}});
+  const profiles=profileR.ok?await profileR.json().catch(()=>[]):[];
+  S.u={...d,...(profiles[0]||{})};
+  try{await authRpc('login_clear',{},d.access_token)}catch(e){}
+  try{localStorage.setItem('sinagtala_session',JSON.stringify(S.u))}catch(e){}
+  S.g=false;S.ok=true;S.sub='';put('session:'+JSON.stringify({access_token:d.access_token,refresh_token:d.refresh_token}));
+  toast('Welcome back!');put('ready');render();load();
+ }catch(e){err.textContent=e.message||'Could not log in. Please try again.'}
+ finally{btn.disabled=false;btn.textContent='Log in'}
+}
+async function homeForgot(){
+ const id=$('#homeLoginId')?.value.trim(),err=$('#homeLoginErr');
+ if(!id||!id.includes('@')){err.textContent='Enter your account email first to receive a reset link.';return}
+ try{
+  const r=await fetch(SB+'/auth/v1/recover?redirect_to='+encodeURIComponent('https://sinagtalaarts.github.io/reset'),{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({email:id})});
+  if(!r.ok)throw new Error('Could not send the reset email. Please try again.');
+  err.style.color='#2f6b35';err.textContent='Password reset email sent. Check your inbox.';
+ }catch(e){err.textContent=e.message}
+}
+function doLogout(){
+ S.u=null;S.g=false;S.ok=false;S.sub='';try{localStorage.removeItem('sinagtala_session')}catch(e){}
+ put('logout');toast('Logged out');render();
+}
+async function restoreHomeSession(){
+ try{
+  const raw=localStorage.getItem('sinagtala_session');if(!raw)return;
+  const old=JSON.parse(raw);if(!old?.refresh_token)return;
+  S.u=old;
+  if(!await refresh()){S.u=null;localStorage.removeItem('sinagtala_session');return}
+  const r=await fetch(SB+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+S.u.access_token}});
+  if(!r.ok){S.u=null;localStorage.removeItem('sinagtala_session');return}
+  const user=await r.json();
+  const pr=await fetch(SB+'/rest/v1/profiles?id=eq.'+encodeURIComponent(user.id)+'&select=*',{headers:{apikey:KEY,Authorization:'Bearer '+S.u.access_token}});
+  const rows=pr.ok?await pr.json().catch(()=>[]):[];
+  S.u={...S.u,...user,...(rows[0]||{})};S.ok=true;put('ready');load();render();
+ }catch(e){console.warn('Could not restore Sinagtala session',e)}
+}
+async function load(){S.lt=Date.now();const[a,l,c,r]=await Promise.all([J('/rest/v1/artworks?select=*&order=like_count.desc,created_at.desc&limit=150'),S.u?J('/rest/v1/likes?select=artwork_id&user_id=eq.'+S.u.id):[],S.u?J('/rest/v1/profile_cards?id=eq.'+S.u.id):[],J('/rest/v1/profile_cards?commission_open=eq.true&order=display_name')]);
+ S.arts=a;S.ld=1;S.liked=new Set(l.map(x=>x.artwork_id));S.co=c[0]||null;S.ar=r;
+ if(!S.chat&&['home','profile','artists','map'].includes(S.tab))render();loadChats()}
+function refreshTab(){if(S.ok&&['home','profile','artists','map'].includes(S.tab)&&Date.now()-(S.lt||0)>4000)load()}
+const MAP={1:'home',2:'map',3:'artists',4:'profile',home:'home',map:'map',artists:'artists',profile:'profile',chat:'chat',post:'post'};
+function cmd(c){c=String(c).replace(/^sgCmd\(['"]?|['"]?\)$/g,'');
+ if(c=='back'){if(S.sub||S.chat){S.sub='';S.chat=null;clearInterval(S.tm);render()}else{put('exit');return}}
+ else if(MAP[c]){if(MAP[c]=='post'&&S.tab=='post'&&!S.sub&&!S.chat){put('view:post');return}   // tapping Post again must not rebuild the screen and lose a drawing
+  S.sub='';S.chat=null;clearInterval(S.tm);S.tab=MAP[c];render(true);refreshTab()}else return;
+ put('view:'+S.tab)}
+window.sgCmd=cmd;window.sgInit=boot;
+setInterval(()=>{const v=get();if(/^(sgCmd\(.+\)|[1-4]|chat|post|back)$/.test(v))cmd(v);else if(!S.ok&&/^(done:)?\{/.test(v))boot(v)},300);
+const setV=(v,h)=>{if(v._h!==h){v._h=h;v.innerHTML=h}};
+function render(an){$('#th')&&$('#th').remove();const v=$('#v');
+ if(S.sub){if(S.sh!==S.sub){$('#so')&&$('#so').remove();const w=document.createElement('div');w.id='so';w.innerHTML=S.sub;document.body.appendChild(w);S.sh=S.sub}return}
+ if(S.sh){$('#so')&&$('#so').remove();S.sh=''}
+ const key=S.tab+(S.chat?'t':'');
+ if(key!==S.lv){S.lv=key;v._h=null;if(an){v.classList.remove('an');void v.offsetWidth;v.classList.add('an');clearTimeout(S.at);S.at=setTimeout(()=>v.classList.remove('an'),900)}}
+ ({home:home,map:map,artists:artists,profile:profile,chat:chat,post:post}[S.tab]||home)(v)}
+// ---------- HOME ----------
+const CH=[['rec','Recommended'],['local','Local Artists'],['near','Nearby'],['famous','Famous'],['trend','Trending'],['inno','Innovation'],['new','Latest']];
+function list(){let l=S.arts.filter(a=>!S.st||a.style==S.st);const ar=((S.u&&S.u.area)||'Cebu').toLowerCase().split(' ')[0];
+ if(S.f=='rec'){const u=l.filter(a=>a.source!='heritage').sort((a,b)=>b.created_at>a.created_at?1:-1),g=l.filter(a=>a.source=='heritage'),o=[];for(let i=0;i<Math.max(u.length,g.length);i++){u[i]&&o.push(u[i]);g[i]&&o.push(g[i])}l=o}if(S.f=='local')l=l.filter(a=>a.source!='heritage').sort((a,b)=>b.created_at>a.created_at?1:-1);if(S.f=='near')l=l.filter(a=>(a.area||'').toLowerCase().includes(ar));
+ if(S.f=='famous')l=l.filter(a=>a.source=='heritage');
+ if(S.f=='trend')l=l.filter(a=>a.source!='heritage').sort((a,b)=>b.like_count-a.like_count);
+ if(S.f=='inno')l=l.filter(a=>a.source=='drawing'||/Abstract|Expression/.test(a.style));
+ if(S.f=='new')l=[...l].sort((a,b)=>b.created_at>a.created_at?1:-1);return l}
+const badge=a=>a.ai_score==null?'Unchecked':a.ai_score>.8?'Likely AI':a.ai_score>.5?'Possibly AI':'Human-made';
+const TRASH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/></svg>';
+const isMine=a=>S.u&&a.owner_id==S.u.id&&a.source!='heritage';                      // my own uploaded post (the seeded heritage artworks can never be deleted)
+const delBtn=a=>S.tab=='profile'&&isMine(a)?`<button class=dl aria-label="Delete post" onclick="event.stopPropagation();askDel('${a.id}')">${TRASH}</button>`:'';
+const card=(a,i)=>`<div class=card style="--i:${i}" onclick="det('${a.id}')">${delBtn(a)}<img loading=lazy src="${esc(a.image_url)}"><div class=cb><b>${esc(a.title)}</b><small>${esc(a.artist_name)}${a.area?' · '+esc(a.area):''}</small><div class=row>${a.source=='heritage'?'<span class=bd>Heritage</span>':`<button class="lk ${S.liked.has(a.id)?'on':''}" onclick="event.stopPropagation();like('${a.id}',this)">♥ ${a.like_count}</button><span class=bd>${badge(a)}</span>`}</div></div></div>`;
+const CAM='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>';
+const SK=[0,1,2].map(()=>'<div class="card sk" style="height:250px"></div>').join('');
+function home(v){if(!$('#hl'))setV(v,'<div class=chips id=hc>'+CH.map(c=>`<button class=chip data-f="${c[0]}" onclick="S.f='${c[0]}';render()">${c[1]}</button>`).join('')+'</div><select id=hs onchange="S.st=this.value;render()"><option value="">All styles</option>'+STY.map(s=>`<option>${s}</option>`).join('')+'</select><div style="height:8px"></div><div id=hl></div>');
+ document.querySelectorAll('#hc .chip').forEach(b=>b.classList.toggle('on',b.dataset.f==S.f));$('#hs').value=S.st;
+ const l=list(),h=!S.ld?SK:l.length?l.map(card).join(''):`<p style="text-align:center;opacity:.7;padding:30px 10px">${S.f=='local'?'No posts from local artists yet. Tap + to post yours.':'Nothing here yet.'}</p>`,e=$('#hl');if(e._h!==h){e._h=h;e.innerHTML=h}}
+async function like(id,b){if(need())return;const a=S.arts.find(x=>x.id==id);if(!a||a.owner_id==S.u.id)return toast('You can heart other artists’ works');
+ const on=S.liked.has(id);on?S.liked.delete(id):S.liked.add(id);a.like_count+=on?-1:1;b.classList.toggle('on',!on);b.classList.add('pop');b.textContent='♥ '+a.like_count;setTimeout(()=>b.classList.remove('pop'),200);
+ const r=await api(on?`/rest/v1/likes?artwork_id=eq.${id}&user_id=eq.${S.u.id}`:'/rest/v1/likes',{m:on?'DELETE':'POST',json:on?0:{artwork_id:id,user_id:S.u.id}});if(!r.ok){toast('Could not save that');load()}}
+function det(id){const a=S.arts.find(x=>x.id==id);S.sub=`<div class=ov onclick="if(event.target==this)cmd('back')"><div><img src="${esc(a.image_url)}"><h2>${esc(a.title)}</h2><small>${esc(a.artist_name)}${a.year?' · '+a.year:''}${a.style?' · '+esc(a.style):''}</small><p>${esc(a.description||'')}</p>${isMine(a)?`<button class="btn r" onclick="askDel('${a.id}')">Delete post</button>`:a.owner_id?`<button class=btn onclick="pv('${a.owner_id}')">View profile</button> <button class="btn o" onclick="openChat('${a.owner_id}')">Message</button>`:''}</div></div>`;render()}
+// Delete one of my own posts: the database function removes it (and its hearts) only if it is mine, then the picture file is removed too
+function askDel(id){const a=S.arts.find(x=>x.id==id);if(!a||!isMine(a))return;
+ ask('Delete this post?',`“${a.title}” will be removed for everyone, along with its hearts. This can’t be undone.`,'Delete',async o=>{
+  const b=o.querySelector('#ay');b.disabled=true;b.textContent='Deleting…';
+  try{const r=await api('/rest/v1/rpc/delete_artwork',{m:'POST',json:{aid:String(a.id)}});
+   if(!r.ok){o.remove();return toast(r.status==404?'Deleting isn’t set up yet: run delete_setup.sql in Supabase':'Could not delete: '+await emsg(r))}
+   const url=await r.json();
+   if(url===null){o.remove();load();return toast('That post could not be deleted')}
+   if(typeof url=='string'&&url.startsWith(BK)){const p=url.slice(BK.length);if(p.startsWith(S.u.id+'/'))api('/storage/v1/object/artworks/'+p,{m:'DELETE'}).catch(()=>{})}   // best effort: the post is already gone either way
+   S.arts=S.arts.filter(x=>x.id!=a.id);S.sub='';o.remove();toast('Post deleted');render();load()
+  }catch(e){o.remove();toast('No connection. Try again.')}})}
+async function pv(id){const p=(await J('/rest/v1/profile_cards?id=eq.'+id))[0];if(!p)return;const w=await J('/rest/v1/artworks?select=*&owner_id=eq.'+id+'&order=created_at.desc');
+ S.sub=`<div class=ov onclick="if(event.target==this)cmd('back')"><div><div class=pr>${ava(p)}<div><b>${esc(p.display_name||p.username)}</b><br><small>@${esc(p.username)} · ${esc(p.area||'')} · ${esc(p.role||'')}</small><p>${esc(p.bio||'')}</p></div></div><button class=btn onclick="openChat('${id}')">Message</button><h2>Artworks</h2><div class=grid>${w.map(card).join('')||'<small>No artworks yet.</small>'}</div></div></div>`;render()}
+const ava=(p,c='')=>`<div class="av ${c}">${esc((p.display_name||p.username||'?')[0].toUpperCase())}${p.avatar_url?`<img src="${esc(p.avatar_url)}" onload="this.classList.add('ld')" onerror="this.remove()">`:''}</div>`;
+// ---------- MAP ----------
+const TEST_LOC='9.6477,123.8554',USE_TEST_LOC=true,LOCDP=3;   // TEST_LOC = Tagbilaran City (approx.), used only if no real location arrives within 4s. Set USE_TEST_LOC=false before shipping. LOCDP=3 rounds saved pins to ~110 m for privacy.
+const LF='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min';
+const geo=a=>Number.isFinite(parseFloat(a.lat))&&Number.isFinite(parseFloat(a.lng));
+function loadLeaflet(){return S.lf||(S.lf=new Promise((ok,no)=>{if(window.L&&L.map)return ok();const c=document.createElement('link');c.rel='stylesheet';c.href=LF+'.css';document.head.appendChild(c);const t=document.createElement('script');t.src=LF+'.js';t.onload=ok;t.onerror=()=>{S.lf=null;no()};document.head.appendChild(t)}))}
+// App Inventor calls this through EvaluateJavaScript:  sgLoc('latitude,longitude')
+window.sgLoc=function(s){const m=String(s).replace(/['"]/g,'').match(/^\s*(-?\d+(?:\.\d+)?)\s*,\s*(-?\d+(?:\.\d+)?)\s*$/);if(!m)return false;const la=+m[1],ln=+m[2];
+ if(Math.abs(la)>90||Math.abs(ln)>180||(!la&&!ln))return false;S.loc={lat:la,lng:ln};mapMe();return true};
+function askLoc(force){if(S.loc&&!force)return;
+ setTimeout(()=>put('loc'),800);   // optional hint for your blocks: "the page wants a location fix"
+ if(navigator.geolocation&&!S.gw){S.gw=1;try{navigator.geolocation.getCurrentPosition(p=>{S.gw=0;sgLoc(p.coords.latitude+','+p.coords.longitude)},()=>{S.gw=0},{enableHighAccuracy:true,timeout:8000,maximumAge:60000})}catch(e){S.gw=0}}
+ if(USE_TEST_LOC&&!S.tt)S.tt=setTimeout(()=>{if(!S.loc){sgLoc(TEST_LOC);toast('Using test location')}},4000)}
+function mapStatus(){const e=$('#mst');if(e)e.textContent=(S.loc?'📍 You: '+S.loc.lat.toFixed(5)+', '+S.loc.lng.toFixed(5):'📍 Finding your location…')+' · '+(S.mn||0)+' artwork'+(S.mn==1?'':'s')+' pinned'+(S.tb?' · ⚠ Map pictures are blocked here (preview?). Try it in your app or a normal browser.':'')}
+function initMap(){const m=S.lm=L.map('lmap',{attributionControl:true}).setView([12.8,122.5],6);
+ const tl=S.tl=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',{maxZoom:19,attribution:'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, OpenStreetMap contributors'}).addTo(m);
+ tl.on('tileerror',()=>{if(S.tf)return;S.tf=1;m.removeLayer(tl);L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'}).on('tileerror',()=>{if(!S.tb){S.tb=1;mapStatus()}}).addTo(m)});   // fallback if Esri is blocked
+ S.ml=L.layerGroup().addTo(m);
+ $('#mloc').onclick=()=>{if(S.loc)m.flyTo([S.loc.lat,S.loc.lng],15);else{toast('Finding you…');askLoc(1)}}}
+function mapMe(){mapStatus();const m=S.lm;if(!m||!S.loc)return;const ll=[S.loc.lat,S.loc.lng];
+ if(S.mk)S.mk.setLatLng(ll);else S.mk=L.marker(ll,{icon:L.divIcon({className:'',html:'<div class="you" aria-label="Your location"><i class="wave wave1"></i><i class="wave wave2"></i><span class="youstar">★</span></div>',iconSize:[42,42],iconAnchor:[21,21]}),zIndexOffset:1000,interactive:false}).addTo(m);
+ if(!S.cm){S.cm=1;m.setView(ll,14)}}
+function mapPins(){const m=S.lm;if(!m)return;S.ml.clearLayers();const pts=S.arts.filter(geo);S.mn=pts.length;
+ pts.forEach(a=>L.marker([parseFloat(a.lat),parseFloat(a.lng)],{icon:L.divIcon({className:'',html:`<div class=pin style="background-image:url(${esc(a.image_url)})"></div>`,iconSize:[46,55],iconAnchor:[23,55]})}).on('click',()=>det(a.id)).addTo(S.ml));
+ if(!S.fit&&!S.cm&&pts.length){S.fit=1;m.fitBounds(L.latLngBounds(pts.map(a=>[parseFloat(a.lat),parseFloat(a.lng)])),{padding:[40,40],maxZoom:15})}mapStatus()}
+// The map is built once and kept, so zoom and position survive switching tabs
+function map(v){
+ if(!S.mw){const w=document.createElement('div');w.innerHTML='<h2>Art map</h2><div class=mapc><div id=lmap></div><button class=mloc id=mloc aria-label="Find me">◎</button></div><small class=dsh id=mst></small>';S.mw=w}
+ if(!v.contains(S.mw)){v.innerHTML='';v.appendChild(S.mw)}
+ mapStatus();askLoc();
+ loadLeaflet().then(()=>{if(S.tab!='map'||!$('#lmap'))return;if(!S.lm)initMap();else S.lm.invalidateSize();mapPins();mapMe()})
+  .catch(e=>{console.error(e);const t=$('#mst');if(t)t.textContent='Could not load the map. Check your connection.'})}
+// ---------- ARTISTS / PROFILE ----------
+function artists(v){if(!$('#al'))setV(v,'<h2>Artists open for commissions</h2><div id=al></div>');
+ const h=!S.ld?'<div class=pr><div class="av sk"></div><div><div class=sk style="height:12px;width:60%;border-radius:6px"></div></div></div>':S.ar.map((p,i)=>`<div class=pr style="--i:${i}">${ava(p)}<div><b>${esc(p.display_name||p.username)}</b><br><small>${esc(p.area||'')} · ${esc(p.commission_medium||'Art')}</small><br><small>Commissions from ₱${p.commission_from||'—'}</small><div style="margin-top:8px"><button class="btn o" onclick="pv('${p.id}')">Profile</button> <button class="btn r" onclick="openChat('${p.id}')">Commission</button></div></div></div>`).join('')||'<small>No one yet. Artists can open commissions from their profile.</small>',e=$('#al');if(e._h!==h){e._h=h;e.innerHTML=h}}
+function profile(v){if(!S.u){setV(v,'<div class=card><div class=cb style="text-align:center"><b>Guest mode</b><p>Log in to post, heart and chat.</p><button class=btn onclick="put(\'login\');openLogin()">Log in</button></div></div>');return}
+ const u=S.u,mine=S.arts.filter(a=>a.owner_id==u.id),hearts=mine.reduce((s,a)=>s+a.like_count,0),art=/artist|both/i.test(u.role||''),c=S.co||{};
+ setV(v,`<div class=pf><div class=cv></div><div class=ph>${ava(u,'xl')}</div><h2 class=pn>${esc(u.display_name||u.username)}</h2><div class=pu>@${esc(u.username)}</div><div class=tags><span>${esc(u.area||'Philippines')}</span><span>${esc(u.role||'Member')}</span></div>${u.bio?`<p class=bio>${esc(u.bio)}</p>`:''}<div class=st><div><b>${mine.length}</b><small>Artworks</small></div><div><b>${hearts}</b><small>Hearts</small></div></div><div class=ra><button class=btn onclick="editP()">Edit profile</button></div></div>
+ ${art?`<div class=card style="padding:14px"><b>Commission profile</b><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type=checkbox id=co ${c.commission_open?'checked':''} style="width:auto"> Open for commissions</label><input id=cm placeholder="Medium (Painting, Digital…)" value="${esc(c.commission_medium||'')}"><input id=cf type=number placeholder="Starting price ₱" value="${c.commission_from||''}"><button class=btn onclick="saveCo()" style="width:100%;margin-top:6px">Save</button></div>`:''}
+ <h3>My artworks</h3><div class=grid>${mine.map(card).join('')||'<small>Nothing here yet. Tap + to post.</small>'}</div><button class=lo onclick="doLogout()">Log out</button>`)}
+async function saveCo(){const d={commission_open:$('#co').checked,commission_medium:$('#cm').value.trim()||null,commission_from:+$('#cf').value||null},r=await api('/rest/v1/profiles?id=eq.'+S.u.id,{m:'PATCH',json:d});if(r.ok)S.co={...S.co,...d};toast(r.ok?'Saved':'Could not save: '+await emsg(r))}
+function editP(){const u=S.u;S.sub=`<div class=ov onclick="if(event.target==this)cmd('back')"><div><h2>Edit profile</h2><div style="display:flex;justify-content:center;margin:6px 0 14px"><label style="position:relative">${ava(u,'xl')}<span class=cam>${CAM}</span><input type=file accept="image/*" id=ea hidden></label></div><input id=en placeholder="Display name" maxlength=40 value="${esc(u.display_name||'')}"><input id=el placeholder="Area (e.g. Cebu City)" maxlength=40 value="${esc(u.area||'')}"><textarea id=eb rows=3 maxlength=200 placeholder="Bio">${esc(u.bio||'')}</textarea><button class=btn id=es onclick="saveP()" style="width:100%;margin-top:8px">Save changes</button></div></div>`;S.nav=null;render();$('#ea').onchange=pickAv}
+function pickAv(e){const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const s=Math.min(i.width,i.height),k=Math.min(1,512/s),c=document.createElement('canvas');c.width=c.height=Math.round(s*k);c.getContext('2d').drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,c.width,c.height);c.toBlob(b=>{S.nav=b;$('#so .av').innerHTML='<img class=ld src="'+URL.createObjectURL(b)+'">'},'image/jpeg',.88)};i.src=URL.createObjectURL(f)}
+async function saveP(){const u=S.u,b=$('#es');b.disabled=true;b.textContent='Saving…';const d={display_name:$('#en').value.trim()||u.display_name,area:$('#el').value.trim()||null,bio:$('#eb').value.trim()||null},fail=async(t,r)=>{b.disabled=false;b.textContent='Save changes';toast(t+await emsg(r))};
+ if(S.nav){const r=await api('/storage/v1/object/avatars/'+u.id+'/avatar.jpg',{m:'POST',body:S.nav,h:{'Content-Type':'image/jpeg','x-upsert':'true'}});if(!r.ok)return fail('Photo failed: ',r);d.avatar_url=SB+'/storage/v1/object/public/avatars/'+u.id+'/avatar.jpg?v='+Date.now()}
+ const r=await api('/rest/v1/profiles?id=eq.'+u.id,{m:'PATCH',h:{Prefer:'return=minimal'},json:d});if(!r.ok)return fail('Could not save: ',r);
+ Object.assign(u,d);S.nav=null;put('profile:'+JSON.stringify({display_name:u.display_name,area:u.area,bio:u.bio,avatar_url:u.avatar_url}));S.sub='';toast('Profile updated');render();load()}
+// ---------- DRAWING STUDIO (the tools from draw.html, adapted to this page; everything lives inside Studio so nothing clashes) ----------
+const Studio=(()=>{
+ const COLORS=["#000000","#444444","#888888","#cccccc","#ffffff","#7f1d1d","#dc2626","#f97316","#fb923c","#facc15","#fde68a","#a3e635","#16a34a","#14532d","#2dd4bf","#0891b2","#38bdf8","#2563eb","#1e3a8a","#6366f1","#7c3aed","#c084fc","#db2777","#f472b6","#fecdd3","#78350f","#a16207","#d6a77a","#fcd5b0","#065f46"];
+ const SHAPES={land:[800,600],sq:[700,700],port:[500,800]};          // the feed shows posts as 4:3, so landscape is the default
+ const HTML=`<div id=ds>
+  <div class=dsc><div id=stage><div id=world></div></div>
+   <div class=dsr><button class="chip on" data-t=brush>Brush</button><button class=chip data-t=eraser>Eraser</button><button class=chip data-t=fill>Fill</button><button class=chip id=undo>Undo</button><button class=chip id=redo>Redo</button><button class=chip id=fit>Fit</button></div>
+   <small class=dsh>Two fingers: pinch to zoom, twist to rotate. Tap with two fingers to undo, three to redo. Hold still on the canvas to pick a colour.</small></div>
+  <details open><summary>Colours</summary><div id=pal></div>
+   <div class=dsr><input type=color id=picker value="#000000"><input id=hex class=hx value="#000000" maxlength=7 aria-label="Hex colour"><span>Harmony</span><span id=harm class=dsr style="margin:0"></span></div></details>
+  <details><summary>Brush</summary>
+   <div class=dsr><select id=brush aria-label="Brush style"><option value=pen>Pen</option><option value=soft>Soft</option><option value=pencil>Pencil</option></select>
+    <select id=sym aria-label="Symmetry"><option value=off>Symmetry: off</option><option value=v>Vertical</option><option value=h>Horizontal</option><option value=r>Radial x6</option></select></div>
+   <label class=rg><span>Size</span><input type=range id=size min=1 max=80 value=6></label>
+   <label class=rg><span>Opacity</span><input type=range id=op min=5 max=100 value=100></label>
+   <label class=rg><span>Stabilize</span><input type=range id=stab min=0 max=100 value=30></label>
+   <label class=rg><span>Fill tolerance</span><input type=range id=tol min=0 max=100 value=20></label>
+   <label class=ck><input type=checkbox id=pres checked> Pressure (stylus)</label>
+   <label class=ck><input type=checkbox id=qs checked> QuickShape (hold at the end of a stroke to snap a line or circle)</label></details>
+  <details><summary>Layers</summary>
+   <div class=dsr><span id=layers class=dsr style="margin:0"></span><button class=chip id=addL>+ Layer</button></div>
+   <div class=dsr><label class=ck style="margin:0"><input type=checkbox id=vis checked> Show</label>
+    <select id=blend aria-label="Layer blend mode"><option>normal</option><option>multiply</option><option>screen</option><option>overlay</option></select>
+    <label class=ck style="margin:0"><input type=checkbox id=lock> Alpha lock</label></div></details>
+  <details><summary>Canvas</summary><div class=dsr><select id=shape aria-label="Canvas shape"><option value=land>Landscape 4:3</option><option value=sq>Square</option><option value=port>Portrait</option></select><button class=chip id=clear>Clear all</button></div></details>
+ </div>`;
+ let root,G,stage,world,tc,tx,W,H,shape,L,act,undoS,redoS,color,tool,view,st,g,penSeen,P,bound=false,lastW=innerWidth;
+ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),mid=(a,b)=>({x:(a.x+b.x)/2,y:(a.y+b.y)/2}),ang=(a,b)=>Math.atan2(b.y-a.y,b.x-a.x);
+ const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16));
+
+ // ----- layers -----
+ function addLayer(fill){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d',{willReadFrequently:true});
+  if(fill){x.fillStyle='#fff';x.fillRect(0,0,W,H)}world.insertBefore(c,tc);L.push({c,x,vis:true,blend:'normal',lock:false});selLayer(L.length-1)}
+ function selLayer(i){act=i;const l=L[i];G('vis').checked=l.vis;G('blend').value=l.blend;G('lock').checked=l.lock;G('layers').innerHTML='';
+  L.forEach((_,k)=>{const b=document.createElement('button');b.textContent='L'+(k+1);b.className='chip'+(k===act?' on':'');b.onclick=()=>selLayer(k);G('layers').appendChild(b)})}
+ function flat(opaque){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');if(opaque){x.fillStyle='#fff';x.fillRect(0,0,W,H)}
+  L.forEach(l=>{if(!l.vis)return;x.globalCompositeOperation=l.blend==='normal'?'source-over':l.blend;x.drawImage(l.c,0,0)});return c}
+ // true when nothing has been drawn (every pixel of the flattened picture is plain white)
+ function blank(){const d=flat(true).getContext('2d').getImageData(0,0,W,H).data,u=new Uint32Array(d.buffer);for(let i=0;i<u.length;i++)if(u[i]!==0xFFFFFFFF)return false;return true}
+
+ // ----- view (zoom / rotate) -----
+ const applyView=()=>{world.style.transform=`translate(${view.x}px,${view.y}px) rotate(${view.r}rad) scale(${view.s})`};
+ function fit(){if(!stage.clientWidth)return;const s=Math.min(stage.clientWidth/W,stage.clientHeight/H);view={x:(stage.clientWidth-W*s)/2,y:(stage.clientHeight-H*s)/2,s,r:0};applyView()}
+ function layout(){if(!root||!stage.clientWidth)return;stage.style.height=Math.round(Math.min(560,Math.max(240,stage.clientWidth*H/W)))+'px';fit()}   // drawing area follows the canvas shape
+ function toW(cx,cy){const b=stage.getBoundingClientRect(),dx=cx-b.left-view.x,dy=cy-b.top-view.y,c=Math.cos(-view.r),s=Math.sin(-view.r);return{x:(dx*c-dy*s)/view.s,y:(dx*s+dy*c)/view.s}}
+
+ // ----- undo / redo -----
+ const snap=ids=>ids.map(l=>({l,d:L[l].x.getImageData(0,0,W,H)}));
+ function pushU(en){undoS.push(en);if(undoS.length>25)undoS.shift();redoS=[]}
+ function swap(from,to){const en=from.pop();if(!en)return;to.push(snap(en.map(o=>o.l)));en.forEach(o=>L[o.l].x.putImageData(o.d,0,0))}
+ function wipe(){L.forEach((l,i)=>{l.x.clearRect(0,0,W,H);if(i===0){l.x.fillStyle='#fff';l.x.fillRect(0,0,W,H)}})}
+
+ // ----- colours -----
+ function toHsl(h){let[r,g,b]=rgb(h).map(v=>v/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,d=mx-mn;let hh=0,s=0;
+  if(d){s=d/(1-Math.abs(2*l-1));hh=mx===r?((g-b)/d)%6:mx===g?(b-r)/d+2:(r-g)/d+4;hh*=60;if(hh<0)hh+=360}return[hh,s,l]}
+ function fromHsl(h,s,l){h=((h%360)+360)%360;const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+  const[r,g,b]=[[c,x,0],[x,c,0],[0,c,x],[0,x,c],[x,0,c],[c,0,x]][Math.floor(h/60)%6];return'#'+[r,g,b].map(v=>Math.round((v+m)*255).toString(16).padStart(2,'0')).join('')}
+ function setColor(c){color=c;if(tool==='eraser')setTool('brush');G('hex').value=c;G('picker').value=c;
+  root.querySelectorAll('#pal .dsw').forEach(s=>s.classList.toggle('sel',s.dataset.c===c));
+  const[h,s,l]=toHsl(c);G('harm').innerHTML='';
+  [180,30,-30,120,-120].forEach(d=>{const hx=fromHsl(h+d,s,l),e=document.createElement('div');e.className='dsw h';e.style.background=hx;e.onclick=()=>setColor(hx);G('harm').appendChild(e)})}
+ function setTool(t){tool=t;root.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===t))}
+
+ // ----- brush engine -----
+ const SYM={off:[p=>p],v:[p=>p,p=>({x:W-p.x,y:p.y})],h:[p=>p,p=>({x:p.x,y:H-p.y})],
+  r:[...Array(6)].map((_,k)=>p=>{const a=k*Math.PI/3,c=Math.cos(a),s=Math.sin(a),dx=p.x-W/2,dy=p.y-H/2;return{x:W/2+dx*c-dy*s,y:H/2+dx*s+dy*c}})};
+ const prs=e=>e.pointerType==='pen'&&G('pres').checked?Math.max(.08,e.pressure):1;
+ function dab(a,b,pr,tl,tool_){
+  const er=(tool_||tool)==='eraser',x=er?L[act].x:tx,sz=+G('size').value*pr*(1+tl*1.5),br=G('brush').value;
+  x.lineCap=x.lineJoin='round';x.lineWidth=sz;x.strokeStyle=x.fillStyle=color;x.globalCompositeOperation=er?'destination-out':'source-over';
+  if(br==='soft'){x.shadowBlur=sz*.7;x.shadowColor=color}
+  SYM[G('sym').value].forEach(f=>{const A=f(a),B=f(b);
+   if(br==='pencil'&&!er){const n=Math.ceil(dist(A,B)/2)+1;
+    for(let i=0;i<n;i++){const t=i/n,px=A.x+(B.x-A.x)*t,py=A.y+(B.y-A.y)*t;
+     for(let k=0;k<4;k++){x.globalAlpha=.35;x.beginPath();x.arc(px+(Math.random()-.5)*sz,py+(Math.random()-.5)*sz,Math.max(.6,sz/8),0,7);x.fill()}}}
+   else{x.beginPath();x.moveTo(A.x,A.y);x.lineTo(B.x,B.y);x.stroke()}});
+  x.globalAlpha=1;x.shadowBlur=0;x.globalCompositeOperation='source-over'}
+
+ // ----- fill and eyedropper -----
+ function doFill(p){const x0=Math.round(p.x),y0=Math.round(p.y);if(x0<0||y0<0||x0>=W||y0>=H)return;
+  const ref=flat(true).getContext('2d').getImageData(0,0,W,H).data,tol=+G('tol').value*7.65,out=L[act].x.getImageData(0,0,W,H),od=out.data,before=snap([act]);
+  const i0=(y0*W+x0)*4,r0=ref[i0],g0=ref[i0+1],b0=ref[i0+2],[fr,fg,fb]=rgb(color),seen=new Uint8Array(W*H),stack=[y0*W+x0];seen[stack[0]]=1;
+  const ok=i=>Math.abs(ref[i*4]-r0)+Math.abs(ref[i*4+1]-g0)+Math.abs(ref[i*4+2]-b0)<=tol;
+  while(stack.length){const i=stack.pop(),x=i%W,y=(i/W)|0;od[i*4]=fr;od[i*4+1]=fg;od[i*4+2]=fb;od[i*4+3]=255;
+   for(const j of[x>0?i-1:-1,x<W-1?i+1:-1,y>0?i-W:-1,y<H-1?i+W:-1])if(j>=0&&!seen[j]&&ok(j)){seen[j]=1;stack.push(j)}}
+  L[act].x.putImageData(out,0,0);pushU(before)}
+ function eyedrop(p){if(p.x<0||p.y<0||p.x>=W||p.y>=H)return;const d=flat(true).getContext('2d').getImageData(Math.round(p.x),Math.round(p.y),1,1).data;
+  setColor('#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join(''))}
+
+ // ----- strokes -----
+ function begin(e){const p=toW(e.clientX,e.clientY);st={id:e.pointerId,type:e.pointerType,tool,pts:[p],sm:p,last:p,snapped:false,tm:null,pre:null};
+  if(tool==='fill'){hold();return}if(tool==='eraser')st.pre=L[act].x.getImageData(0,0,W,H);
+  tc.style.opacity=G('op').value/100;dab(p,p,prs(e),0);hold()}
+ function moveStroke(e){const s=st;if(!s||s.snapped||s.tool==='fill')return;const p=toW(e.clientX,e.clientY),k=G('stab').value/100*.9;
+  s.sm={x:s.sm.x+(p.x-s.sm.x)*(1-k),y:s.sm.y+(p.y-s.sm.y)*(1-k)};
+  const tl=e.pointerType==='pen'&&G('brush').value==='pencil'?Math.hypot(e.tiltX||0,e.tiltY||0)/90:0;
+  dab(s.last,s.sm,prs(e),tl);s.last=s.sm;s.pts.push(s.sm);hold()}
+ function hold(){clearTimeout(st.tm);st.tm=setTimeout(()=>{const s=st;if(!s)return;const moved=Math.max(...s.pts.map(q=>dist(q,s.pts[0])));
+   if(moved<6/view.s){eyedrop(s.pts[0]);cancelStroke();return}if(s.tool==='brush'&&G('qs').checked)snapShape(s)},550)}
+ function snapShape(s){const a=s.pts[0],b=s.pts[s.pts.length-1];let len=0;for(let i=1;i<s.pts.length;i++)len+=dist(s.pts[i-1],s.pts[i]);const ch=dist(a,b);
+  if(ch/len>.85){tx.clearRect(0,0,W,H);dab(a,b,1,0)}
+  else if(ch<len*.25){const xs=s.pts.map(q=>q.x),ys=s.pts.map(q=>q.y),cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2,rx=(Math.max(...xs)-Math.min(...xs))/2,ry=(Math.max(...ys)-Math.min(...ys))/2;
+   tx.clearRect(0,0,W,H);for(let i=0;i<48;i++){const t1=i/48*Math.PI*2,t2=(i+1)/48*Math.PI*2;dab({x:cx+rx*Math.cos(t1),y:cy+ry*Math.sin(t1)},{x:cx+rx*Math.cos(t2),y:cy+ry*Math.sin(t2)},1,0)}}
+  else return;s.snapped=true}
+ function cancelStroke(){if(!st)return;clearTimeout(st.tm);tx.clearRect(0,0,W,H);if(st.pre)L[act].x.putImageData(st.pre,0,0);st=null}
+ function endStroke(){const s=st;if(!s)return;clearTimeout(s.tm);st=null;
+  if(s.tool==='fill'){doFill(s.pts[0]);return}if(s.tool==='eraser'){pushU([{l:act,d:s.pre}]);return}
+  pushU(snap([act]));const x=L[act].x;x.globalAlpha=G('op').value/100;x.globalCompositeOperation=L[act].lock?'source-atop':'source-over';x.drawImage(tc,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';tx.clearRect(0,0,W,H)}
+
+ // ----- touch / pen gestures -----
+ function pUp(e){if(!P.has(e.pointerId))return;if(st&&st.id===e.pointerId)endStroke();P.delete(e.pointerId);
+  if(g&&P.size===0){const dt=performance.now()-g.t;
+   if(dt<300){if(g.max===2&&g.ratio<.8&&g.trav>40)fit();else if(g.trav<12){if(g.max===2)swap(undoS,redoS);else if(g.max>=3)swap(redoS,undoS)}}g=null}}
+ function wire(){
+  stage.addEventListener('contextmenu',e=>e.preventDefault());
+  stage.addEventListener('pointerdown',e=>{
+   if(st&&st.type==='pen'&&e.pointerType==='touch')return;if(e.pointerType==='pen')penSeen=true;
+   stage.setPointerCapture(e.pointerId);P.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   if(P.size===1){if(!(e.pointerType==='touch'&&penSeen))begin(e)}
+   else{if(st)cancelStroke();
+    if(!g){const[a,b]=[...P.values()],m=mid(a,b);g={t:performance.now(),d0:dist(a,b),a0:ang(a,b),m0:m,v0:{...view},w:toW(m.x,m.y),max:P.size,trav:0,ratio:1}}
+    else g.max=Math.max(g.max,P.size)}});
+  stage.addEventListener('pointermove',e=>{const p=P.get(e.pointerId);if(!p)return;p.x=e.clientX;p.y=e.clientY;
+   if(g){if(P.size<2)return;const[a,b]=[...P.values()],d=dist(a,b),m=mid(a,b),bb=stage.getBoundingClientRect(),s=g.v0.s*d/g.d0,r=g.v0.r+ang(a,b)-g.a0,c=Math.cos(r),si=Math.sin(r);
+    view={s,r,x:m.x-bb.left-s*(c*g.w.x-si*g.w.y),y:m.y-bb.top-s*(si*g.w.x+c*g.w.y)};g.ratio=d/g.d0;g.trav=Math.max(g.trav,dist(m,g.m0),Math.abs(d-g.d0));applyView();return}
+   if(st&&st.id===e.pointerId)moveStroke(e)});
+  stage.addEventListener('pointerup',pUp);stage.addEventListener('pointercancel',pUp)}
+
+ // ----- canvas shape -----
+ function setShape(k,sure){
+  if(k===shape)return;
+  if(!sure&&!blank()){G('shape').value=shape;ask('Change the canvas shape?','This clears your drawing.','Clear and change',o=>{o.remove();setShape(k,1)});return}
+  shape=k;[W,H]=SHAPES[k];G('shape').value=k;[...L.map(l=>l.c),tc].forEach(c=>{c.width=W;c.height=H});
+  world.style.width=W+'px';world.style.height=H+'px';undoS=[];redoS=[];wipe();layout()}
+
+ function mount(box){
+  root=document.createElement('div');root.innerHTML=HTML;box.appendChild(root);G=id=>root.querySelector('#'+id);
+  stage=G('stage');world=G('world');shape='land';[W,H]=SHAPES[shape];L=[];act=0;undoS=[];redoS=[];color='#000000';tool='brush';view={x:0,y:0,s:1,r:0};st=null;g=null;penSeen=false;P=new Map();
+  tc=document.createElement('canvas');tc.width=W;tc.height=H;tx=tc.getContext('2d');world.appendChild(tc);world.style.width=W+'px';world.style.height=H+'px';
+  COLORS.forEach(c=>{const d=document.createElement('div');d.className='dsw';d.style.background=c;d.dataset.c=c;d.onclick=()=>setColor(c);G('pal').appendChild(d)});
+  root.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>setTool(b.dataset.t));
+  G('undo').onclick=()=>swap(undoS,redoS);G('redo').onclick=()=>swap(redoS,undoS);G('fit').onclick=fit;
+  G('clear').onclick=()=>{pushU(snap(L.map((_,i)=>i)));wipe()};
+  G('addL').onclick=()=>{if(L.length<5)addLayer(false);else toast('Up to 5 layers')};
+  G('vis').onchange=e=>{L[act].vis=e.target.checked;L[act].c.style.display=e.target.checked?'':'none'};
+  G('blend').onchange=e=>{L[act].blend=e.target.value;L[act].c.style.mixBlendMode=e.target.value};
+  G('lock').onchange=e=>{L[act].lock=e.target.checked};
+  G('picker').oninput=e=>setColor(e.target.value);
+  G('hex').onchange=e=>{let v=e.target.value.trim();if(v[0]!=='#')v='#'+v;if(/^#[0-9a-f]{6}$/i.test(v))setColor(v.toLowerCase());else toast('Use a hex like #ff8800')};
+  G('shape').onchange=e=>setShape(e.target.value);
+  wire();addLayer(true);setColor('#000000');
+  if(!bound){bound=true;addEventListener('resize',()=>{if(!root||!root.isConnected||!stage.clientWidth)return;const el=document.activeElement;
+   if(el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&innerWidth===lastW)return;lastW=innerWidth;layout()})}   // the soft keyboard must not reset your zoom
+ }
+ return{mount,show:()=>requestAnimationFrame(layout),blank:()=>!root||blank(),blob:cb=>flat(true).toBlob(cb,'image/jpeg',.9),reset:()=>{root=null}}
+})();
+
+// ---------- confirm sheet (the WebViewer may block window.confirm, so this is our own) ----------
+function ask(title,text,ok,fn){const o=document.createElement('div');o.className='ov';o.style.cssText='align-items:center;z-index:50';
+ o.innerHTML=`<div style="width:auto;flex:1;margin:0 20px;border-radius:22px;text-align:center"><h2>${esc(title)}</h2><p>${esc(text)}</p><button class="btn r" id=ay style="width:100%">${esc(ok)}</button><button class="btn o" id=ao style="width:100%;margin-top:8px">Cancel</button></div>`;
+ document.body.appendChild(o);o.onclick=e=>{if(e.target==o)o.remove()};o.querySelector('#ao').onclick=()=>o.remove();o.querySelector('#ay').onclick=()=>fn(o)}
+
+// ---------- POST ----------
+let blob=null,src='upload';
+function buildPost(){const e=document.createElement('div');
+ e.innerHTML=`<h2>Post artwork</h2><div class=chips><button class="chip on" id=m1 onclick="pm(1)">Upload photo</button><button class=chip id=m2 onclick="pm(2)">Draw</button></div>
+ <div id=pu><input type=file accept="image/*" id=pf><img id=pp style="width:100%;border-radius:14px;margin-top:8px;display:none"></div>
+ <div id=pd style="display:none"></div>
+ <input id=pt placeholder="Title"><select id=ps>${STY.map(s=>`<option>${s}</option>`).join('')}</select><textarea id=pe rows=3 placeholder="About this artwork"></textarea><label class=ck><input type=checkbox id=pg checked style="width:auto;margin:0"> Pin this artwork on the map (rounded to about 100 m)</label><button class=btn id=pb onclick="up()">Post</button>`;
+ e.querySelector('#pf').onchange=ev=>{const f=ev.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);c.toBlob(b=>{blob=b;const p=e.querySelector('#pp');p.src=URL.createObjectURL(b);p.style.display='block'},'image/jpeg',.85)};i.src=URL.createObjectURL(f)};
+ Studio.mount(e.querySelector('#pd'));return e}
+// The Post screen is built once and kept, so a half-finished drawing survives switching to another tab and back
+function post(v){if(need())return;askLoc();if(!S.pe){blob=null;src='upload';S.pe=buildPost()}v.innerHTML='';v.appendChild(S.pe);if(src=='drawing')Studio.show()}
+function pm(n){src=n==1?'upload':'drawing';$('#pu').style.display=n==1?'':'none';$('#pd').style.display=n==2?'':'none';$('#m1').classList.toggle('on',n==1);$('#m2').classList.toggle('on',n==2);if(n==2)Studio.show()}
+async function up() {
+  const form = S.pe;
+  const u = S.u;
+  if (!u?.access_token) return toast('Please log in before posting.');
+  if (!form) return;
+
+  const el = selector => form.querySelector(selector);
+  const btn = el('#pb');
+  if (btn.disabled) return;
+
+  // Read the form before the upload starts, in case the user switches tabs.
+  const title = el('#pt').value.trim();
+  const kind = src;
+  const photo = blob;
+
+  if (!title) return toast('Add a title.');
+  if (kind === 'drawing' && Studio.blank()) return toast('Draw something first.');
+  if (kind === 'upload' && !photo?.size) {
+    return toast('Choose a photo and wait for its preview.');
+  }
+
+  const key = window.crypto?.randomUUID?.()
+    || Date.now() + '-' + Math.random().toString(36).slice(2);
+  const path = `${u.id}/post-${key}.jpg`;
+
+  const row = {
+    owner_id: u.id,
+    title,
+    artist_name: u.display_name || u.username,
+    style: el('#ps').value,
+    description: el('#pe').value.trim(),
+    image_url: BK + path,
+    source: kind,
+    area: u.area || null
+  };
+  if (S.loc && el('#pg')?.checked) {
+    row.lat = +S.loc.lat.toFixed(LOCDP);
+    row.lng = +S.loc.lng.toFixed(LOCDP);
+  }
+
+  async function check(response) {
+    if (response.ok) return;
+    const d = await response.json().catch(() => ({}));
+    const code = d.code || d.statusCode;
+    const reason = d.message || d.error || response.statusText || 'Request rejected';
+    throw new Error(`HTTP ${response.status}${code ? ` [${code}]` : ''}: ${reason}`);
+  }
+
+  let step = 'Preparing image';
+  form.querySelector('.post-error')?.remove();
+  btn.disabled = true;
+
+  try {
+    const jpeg = kind === 'drawing'
+      ? await new Promise(resolve => Studio.blob(resolve))
+      : photo;
+    if (!jpeg?.size) throw new Error('Could not produce a JPEG.');
+
+    step = 'Storage upload';
+    btn.textContent = 'Uploading image…';
+    await check(await api('/storage/v1/object/artworks/' + path, {
+      m: 'POST',
+      h: { 'Content-Type': 'image/jpeg' }, // New file: no x-upsert.
+      body: jpeg,
+      ms: 60000
+    }));
+
+    step = 'Gallery insert';
+    btn.textContent = 'Saving post…';
+    await check(await api('/rest/v1/artworks', {
+      m: 'POST',
+      h: { Prefer: 'return=minimal' },
+      json: row
+    }));
+
+  } catch (err) {
+    const reason = err.name === 'AbortError' ? 'Request timed out.' : err.message;
+    const message = `${step}: ${reason || 'Network request failed.'}`;
+
+    // Keep the message visible on phones, and keep the photo or drawing for retry.
+    const line = document.createElement('p');
+    line.className = 'am post-error';
+    line.setAttribute('role', 'alert');
+    line.textContent = message;
+    btn.after(line);
+    return;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Post';
+  }
+
+  // Only clear the draft after BOTH writes succeeded.
+  S.pe = null;
+  Studio.reset();
+  blob = null;
+  src = 'upload';
+  toast('Posted!');
+
+  if (S.tab === 'post') {
+    S.tab = 'home';
+    S.f = 'new';
+    S.st = '';
+    render(true);
+  }
+  await load();
+}
+// ---------- CHAT ----------
+const EM=['❤️','😂','😮','😢','👍','🔥'],dk=()=>'sg_dr_'+(S.u?S.u.id:'g');
+const getDR=()=>{try{return JSON.parse(localStorage.getItem(dk())||'{}')}catch(e){return S.dr||{}}};
+const setDR=(id,t)=>{const d=getDR();t?d[id]=t:delete d[id];S.dr=d;try{localStorage.setItem(dk(),JSON.stringify(d))}catch(e){}};
+const emsg=async r=>{let m='';try{m=(await r.clone().json()).message||''}catch(e){}return r.status+' '+m.slice(0,80)};
+const tl=d=>{d=new Date(d);return d.toDateString()==new Date().toDateString()?d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString([],{month:'short',day:'numeric'})};
+function chat(v){if(need())return;if(S.chat)return thread(v);
+ if(!$('#cl'))setV(v,'<h2>Chats</h2><input id=cq placeholder="Search a username…" oninput="srch(this.value)"><div id=cr></div><div id=cl></div>');
+ drawList();if(!S.cl)loadChats()}
+const SKR='<div class=cr><div class="av sk"></div><div class=ci><div class=sk style="height:12px;width:55%;border-radius:6px"></div></div></div>';
+function drawList(){const l=$('#cl');if(!l||S.tab!='chat'||S.chat||!S.u)return;const me=S.u.id,C=S.cl,dr=getDR();
+ let h=`<div class=cr onclick="S.chat={id:'sys',name:'Sinagtala',av:'<div class=av>★</div>'};render()"><div class=aw><div class=av>★</div></div><div class=ci><b>Sinagtala <small style="display:inline">System</small></b><small>${SYS[0]}</small></div></div>`;
+ if(!C)h+=SKR+SKR;else h+=C.ps.map((p,i)=>{const m=C.last[p.id],d=dr[p.id],nm=p.id==me?'Notes to self':esc(p.display_name||p.username);return `<div class=cr style="--i:${i+1}" onclick="openChat('${p.id}')"><div class=aw>${ava(p)}${C.un[p.id]?'<i class=dot></i>':''}</div><div class=ci><b>${nm}</b><small class="${d?'dr':''}">${d?'Draft: '+esc(d).slice(0,30):m?(m.sender_id==me?'You: ':'')+(m.image_url&&!m.body?'Photo':esc(m.body).slice(0,38)):'Say hi!'}</small></div>${m?`<small>${tl(m.created_at)}</small>`:''}</div>`}).join('')+(C.has?'':'<div class=em>💬<b>Start chatting</b><small>Search a username above, add someone and say hi.</small></div>');
+ if(l._h!==h){l._h=h;l.innerHTML=h}}
+async function loadChats(){if(!S.u||S.lc)return;S.lc=1;try{const me=S.u.id,[ms,cs]=await Promise.all([J(`/rest/v1/messages?select=*&or=(sender_id.eq.${me},receiver_id.eq.${me})&order=created_at.desc&limit=300`),J('/rest/v1/contacts?select=contact_id&owner_id=eq.'+me)]);
+ const last={},un={};let n=0;ms.forEach(m=>{const o=m.sender_id==me?m.receiver_id:m.sender_id;if(!last[o])last[o]=m;if(m.receiver_id==me&&m.sender_id!=me&&!m.read_at){un[m.sender_id]=1;n++}});cs.forEach(c=>{if(!(c.contact_id in last))last[c.contact_id]=null});
+ const miss=Object.keys(last).filter(i=>!S.pm[i]);if(miss.length)(await J('/rest/v1/profile_cards?id=in.('+miss.join(',')+')')).forEach(p=>S.pm[p.id]=p);
+ const ps=Object.keys(last).map(i=>S.pm[i]).filter(Boolean).sort((a,b)=>((last[b.id]||{}).created_at||'')>((last[a.id]||{}).created_at||'')?1:-1);
+ S.cl={ps,last,un,has:ms.length>0};drawList();notify(n)}finally{S.lc=0}}
+function notify(n){if(n>0){if(!S.un||n>S.n)put('unread');S.un=1}else if(S.un){S.un=0;put('read');setTimeout(()=>put('view:'+S.tab),500)}S.n=n}
+setInterval(()=>{if(S.u&&S.ok)loadChats()},5000);
+async function srch(q){q=q.trim().replace(/[^\w.]/g,'');const r=$('#cr');if(q.length<2){r.innerHTML='';return}
+ const l=await J(`/rest/v1/profile_cards?username=ilike.*${q}*&id=neq.${S.u.id}&limit=6`);
+ r.innerHTML=l.map(p=>`<div class=cr><div class=aw>${ava(p)}</div><div class=ci><b>${esc(p.display_name||p.username)}</b><small>@${esc(p.username)}</small></div><button class="btn o" onclick="addC('${p.id}',this)">Add</button><button class=btn onclick="openChat('${p.id}')">Chat</button></div>`).join('')||'<small>No one found.</small>'}
+async function addC(id,b){const r=await api('/rest/v1/contacts?on_conflict=owner_id,contact_id',{m:'POST',h:{Prefer:'resolution=ignore-duplicates,return=minimal'},json:{owner_id:S.u.id,contact_id:id}});if(r.ok){b.textContent='Added ✓';b.disabled=true}else toast('Could not add: '+await emsg(r))}
+async function openChat(id){if(need())return;const p=(await J('/rest/v1/profile_cards?id=eq.'+id))[0];if(!p)return;S.sub='';S.tab='chat';S.chat={id,name:id==S.u.id?'Notes to self':(p.display_name||p.username),av:ava(p)};render();put('view:chat')}
+function thread(v){const c=S.chat,me=S.u.id,sys=c.id=='sys';setV(v,'');
+ document.body.insertAdjacentHTML('beforeend',`<div id=th style="top:${DEBUG?32:0}px"><div class=tb><button onclick="cmd('back')">‹</button><div class=aw>${c.av}</div><b>${esc(c.name)}</b></div><div id=ml></div>${sys?'':'<div id=cp><label class=at>'+CAM+'<input type=file accept="image/*" id=ci hidden></label><input id=mi type=text placeholder="Message…" autocomplete=off autocapitalize=sentences enterkeyhint=send><button class=sd type=button onclick="send()">➤</button></div>'}</div>`);
+ const mi=$('#mi');if(mi){mi.value=getDR()[c.id]||'';mi.addEventListener('input',()=>setDR(c.id,mi.value));mi.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});mi.addEventListener('focus',()=>{const cp=$('#cp');if(cp)cp.style.pointerEvents='auto'});const ci=$('#ci');if(ci)ci.onchange=sendImg}
+ S.sig='';let first=1;
+ S.draw=async()=>{if(!S.chat||S.tab!='chat'||!$('#ml'))return clearInterval(S.tm);let ms=[],rx=[];
+  if(sys)ms=SYS.map((b,i)=>({id:'s'+i,sender_id:'x',body:b}));
+  else{ms=await J(`/rest/v1/messages?select=*&or=(and(sender_id.eq.${me},receiver_id.eq.${c.id}),and(sender_id.eq.${c.id},receiver_id.eq.${me}))&order=created_at.asc&limit=300`);
+   if(ms.length)rx=await J('/rest/v1/reactions?select=*&message_id=in.('+ms.map(m=>m.id).join(',')+')');
+   if(c.id!=me&&ms.some(m=>m.receiver_id==me&&!m.read_at))api(`/rest/v1/messages?sender_id=eq.${c.id}&receiver_id=eq.${me}&read_at=is.null`,{m:'PATCH',json:{read_at:new Date().toISOString()}}).then(loadChats)}
+  const sig=JSON.stringify([ms.map(m=>[m.id,m.read_at]),rx.map(x=>x.message_id+x.emoji+x.user_id)]);if(S.sig==sig)return;S.sig=sig;S.rx=rx;
+  const L=$('#ml'),end=first||L.scrollHeight-L.scrollTop-L.clientHeight<90;
+  L.innerHTML=ms.length?ms.map(m=>{const mine=m.sender_id==me,rs=rx.filter(x=>x.message_id==m.id),g={};rs.forEach(x=>g[x.emoji]=(g[x.emoji]||[]).concat(x.user_id));
+   return `<div class="mw ${mine?'me':''}"><div class=msg onclick="this.parentNode.classList.toggle('op')">${m.image_url?`<img src="${esc(m.image_url)}" onclick="event.stopPropagation();zoom(this.src)">`:''}${esc(m.body)}<small class=ts>${m.created_at?tl(m.created_at):''}${mine&&m.read_at&&c.id!=me?' ✓✓':''}</small></div>${sys?'':`<div class=pk>${EM.map(e=>`<button onclick="react(${m.id},'${e}')">${e}</button>`).join('')}</div><div>${Object.keys(g).map(e=>`<span class="rc ${g[e].includes(me)?'m':''}" onclick="react(${m.id},'${e}')">${e} ${g[e].length}</span>`).join('')}</div>`}</div>`}).join(''):`<div class=em>👋<b>Say hi to ${esc(c.name)}</b></div>`;
+  if(end)L.scrollTop=L.scrollHeight;first=0};
+ S.draw();clearInterval(S.tm);if(!sys)S.tm=setInterval(S.draw,2500)}
+async function react(id,e){const me=S.u.id,mine=(S.rx||[]).find(x=>x.message_id==id&&x.user_id==me),same=mine&&mine.emoji==e;
+ const r=same?await api(`/rest/v1/reactions?message_id=eq.${id}&user_id=eq.${me}`,{m:'DELETE'}):await api('/rest/v1/reactions?on_conflict=message_id,user_id',{m:'POST',h:{Prefer:'resolution=merge-duplicates,return=minimal'},json:{message_id:id,user_id:me,emoji:e}});
+ if(!r.ok)return toast('Reaction failed: '+await emsg(r));S.sig='';S.draw()}
+async function send(){const i=$('#mi'),b=i.value.trim();if(!b)return;i.value='';setDR(S.chat.id,'');await sendMsg({body:b.slice(0,1000)})}
+async function sendMsg(x){const me=S.u.id,self=S.chat.id==me,r=await api('/rest/v1/messages',{m:'POST',h:{Prefer:'return=minimal'},json:{sender_id:me,receiver_id:S.chat.id,read_at:self?new Date().toISOString():null,...x}});
+ if(!r.ok){toast('Not sent: '+await emsg(r));if(x.body&&$('#mi')){$('#mi').value=x.body;setDR(S.chat.id,x.body)}}else{S.sig='';S.draw&&S.draw()}}
+function sendImg(e){const f=e.target.files[0];if(!f)return;const i=new Image();i.onload=()=>{const k=Math.min(1,1200/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);
+ c.toBlob(async b=>{toast('Sending photo…');const p=S.u.id+'/chat-'+Date.now()+'.jpg',r=await api('/storage/v1/object/artworks/'+p,{m:'POST',body:b,h:{'Content-Type':'image/jpeg','x-upsert':'true'}});if(!r.ok)return toast('Photo failed: '+await emsg(r));sendMsg({body:'',image_url:BK+p})},'image/jpeg',.82)};i.src=URL.createObjectURL(f);e.target.value=''}
+function zoom(s){const o=document.createElement('div');o.className='ov';o.style.cssText='align-items:center;z-index:40';o.innerHTML=`<img src="${esc(s)}">`;o.onclick=()=>o.remove();document.body.appendChild(o)}
+
+
+// ---------- DEBUG ----------
+if(DEBUG){$('#dbg').innerHTML=[['Home',1],['Map',2],['Artists',3],['Profile',4],['Post','post'],['Chat','chat']].map(x=>`<button onclick="cmd('${x[1]}')">${x[0]}</button>`).join('')+'<button onclick="S.ok=1;S.g=true;S.u=null;load();render()">Guest</button>'}else $('#dbg').remove();
+render();
+restoreHomeSession();
+</script></body></html>
